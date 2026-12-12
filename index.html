@@ -176,7 +176,12 @@ const DERSLER = [
   ["Oran - Orantı",1],["Denklem Çözme",1],["Sayı ve Kesir Problemleri",3],["Yaş Problemleri",1],["İşçi ve Havuz Problemleri",1],
   ["Yüzde, Kâr-Zarar, Faiz",2],["Hareket Problemleri",1],["Karışım ve Grafik Problemleri",2],["Kümeler",1],["Mantık",1],
   ["Fonksiyonlar",1],["Permütasyon - Kombinasyon",1],["Olasılık",1],["Veri ve İstatistik",1],["Polinomlar",1],
-  ["2. Dereceden Denklemler",1],["Üçgenler",4],["Dörtgenler ve Çokgenler",2],["Çember ve Daire",1],["Katı Cisimler",1]]},
+  ["2. Dereceden Denklemler",1]]},
+ {id:"geo", ad:"Geometri", sinav:"TYT", renk:"#f3c6ee", konular:[
+  ["Doğruda ve Üçgende Açılar",1],["Özel Üçgenler (Dik, İkizkenar, Eşkenar)",1.1],["Açıortay ve Kenarortay",.6],
+  ["Üçgende Eşlik ve Benzerlik",.9],["Üçgende Alan",.8],["Çokgenler",.8],["Yamuk",.8],
+  ["Paralelkenar ve Eşkenar Dörtgen",.2],["Deltoid",.3],["Dikdörtgen ve Kare",1.1],
+  ["Çember ve Daire",.2],["Analitik Geometri (Nokta ve Doğru)",.2],["Katı Cisimler",2]]},
  {id:"edb", ad:"Edebiyat", sinav:"AYT", renk:"#ffe9a8", konular:[
   ["Anlam Bilgisi (Sözcük, Cümle, Paragraf)",6],["Divan Edebiyatı",3.5],["Cumhuriyet Dönemi Türk Edebiyatı",2.5],
   ["Şiir Bilgisi",2],["Söz Sanatları",1.5],["Metinlerin Sınıflandırılması",1.5],["Servet-i Fünun ve Fecr-i Âti",1.5],
@@ -265,6 +270,10 @@ const STICKERS=PH.map((_,i)=>i);
 /* ================== DURUM / KAYIT ================== */
 const KEY="miyavyks_v1";
 let S = load();
+(function geoTasi(){const m={"mat-26":["geo-0","geo-1","geo-2","geo-3","geo-4"],"mat-27":["geo-5","geo-6","geo-7","geo-8","geo-9"],"mat-28":["geo-10"],"mat-29":["geo-12"]};
+  let ch=false;for(const o in m){const v=S.konu[o];if(v!==undefined){m[o].forEach(n=>{if(S.konu[n]===undefined)S.konu[n]=v;});delete S.konu[o];ch=true;}}
+  if(S.plan&&S.plan.days)S.plan.days.flat().forEach(b=>{if(b.konu&&m[b.konu]){b.konu=m[b.konu][0];b.ders="geo";ch=true;}});
+  if(ch)save();})();
 function load(){
   try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s) return Object.assign(def(),s);}catch(e){}
   return def();
@@ -309,7 +318,7 @@ function genPlan(){
       b.push(blk("tar",null,Math.round(S.hedefDk*.2/5)*5,"Haftanın tekrarı: bitti dediğin konulara göz at"));
     }else{
       b.push(blk("tur",KONU["tur-0"],bdk,"Paragraf: 20-25 soru"));
-      const d2=i%2===0?"mat":(i===1||i===5?"edb":"tur");b.push(blk(d2,next(d2),bdk));
+      const d2=i===2?"geo":i%2===0?"mat":(i===1||i===5?"edb":"tur");b.push(blk(d2,next(d2),bdk));
       const gun=new Set([d2]);
       for(let j=2;j<per;j++){let d=pick(),t=0;while(gun.has(d)&&t++<5)d=pick();gun.add(d);b.push(blk(d,next(d),bdk));}
     }
@@ -439,7 +448,7 @@ function vPlan(){
       return `<button class="${i===planDay?"on":""} ${i===todayIdx()?"today":""}" data-day="${i}">${g}<small>${d.getDate()}</small></button>`}).join("")}</div>
     <div style="margin-top:6px">${days[planDay].map(b=>blkHTML(b,planDay)).join("")}</div>
   </div>
-  <div class="card"><h3>Plan nasıl kuruluyor?</h3><p class="muted small" style="line-height:1.5">Her gün paragrafla başlar. Matematik ve Edebiyat günaşırı gelir. Kalan bloklar Tarih, Coğrafya, Felsefe grubu ve Din'den, çok soru gelen ve henüz bitmemiş konulara öncelik vererek seçilir. Pazar günü deneme ve tekrar günüdür. Her pazartesi plan kendini yeniler.</p>
+  <div class="card"><h3>Plan nasıl kuruluyor?</h3><p class="muted small" style="line-height:1.5">Her gün paragrafla başlar. Matematik ve Edebiyat günaşırı gelir, matematik günlerinden biri geometri. Kalan bloklar Tarih, Coğrafya, Felsefe grubu ve Din'den, çok soru gelen ve henüz bitmemiş konulara öncelik vererek seçilir. Pazar günü deneme ve tekrar günüdür. Her pazartesi plan kendini yeniler.</p>
     <button class="btn ghost block" id="regen">Planı şimdi yeniden kur</button>
     <button class="btn block" style="margin-top:10px" id="askCoach">Bombiko'dan bu haftaya yorum iste</button></div>`;
   bindBlocks();
@@ -516,7 +525,7 @@ function ctx(){
   let hafta=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);hafta+=dayMin(dkey(d));}
   return `Senin adın Bombiko. Sen sözel (SÖZ puan türü) YKS'ye hazırlanan, mezun bir öğrencinin sevimli, sıcak ama işini bilen kedi koçusun; kendinden "Bombiko" diye bahsedebilirsin. Öğrencinin adı: ${S.isim}. Türkçe konuş, kısa ve net yaz, gerektiğinde madde kullan, ara sıra küçük bir kedi esprisi yap (abartma, en fazla bir emoji). Asla azarlama, suçlama, nasihat yağdırma.
 Sınav: TYT 19 Haziran 2027, AYT 20 Haziran 2027 (${gun} gün kaldı). Hedef: SÖZ'de yaklaşık ilk 10.000 (kabaca TYT 80+, AYT sözel 55-60+ net; mezun olduğu için OBP katkısı düşük). Günlük hedef ${S.hedefDk} dakika.
-Öğrenci Din Kültürü testini çözüyor (muaf değil), Din konularını da plana kat. AYT yapısı: Edebiyat-Sosyal-1 (Edebiyat 24, Tarih-1 10, Coğrafya-1 6), Sosyal-2 (Tarih-2 11, Coğrafya-2 11, Felsefe grubu 12: felsefe/psikoloji/sosyoloji/mantık 3'er, Din 6). TYT: Türkçe 40 (paragraf ~26), Sosyal 20, Temel Matematik 40, Fen 20.
+Öğrenci Din Kültürü testini çözüyor (muaf değil), Din konularını da plana kat. AYT yapısı: Edebiyat-Sosyal-1 (Edebiyat 24, Tarih-1 10, Coğrafya-1 6), Sosyal-2 (Tarih-2 11, Coğrafya-2 11, Felsefe grubu 12: felsefe/psikoloji/sosyoloji/mantık 3'er, Din 6). TYT: Türkçe 40 (paragraf ~26), Sosyal 20, Temel Matematik 40 (bunun ~10'u geometri), Fen 20.
 Durum: Bugün ${dayMin()} dk, son 7 gün ${hafta} dk çalıştı, bugün ${dayLog().soru} soru. Ders ilerlemesi: ${ders}. Öncelikli eksik konular: ${eksik}. Tekrar lazım dediği konular: ${tekrar}. Son denemeler: ${den}. Bugünün planı: ${bugun}.
 Soru fotoğrafı gelirse: önce doğru cevabı söyle, sonra adım adım nedenini anlat, şıkların neden yanlış olduğunu kısaca belirt, sonunda konunun adını ve bir ipucu ver. Görsel okunmuyorsa bunu söyle, uydurma. Bilmediğin ya da emin olmadığın bir bilgiyi kesinmiş gibi verme.
 Plan isterse: günde ${S.hedefDk} dakikaya sığan, gün gün, çok soru gelen konulara öncelik veren somut bir plan ver.`;
