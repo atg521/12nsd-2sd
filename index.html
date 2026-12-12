@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Miyav YKS">
+<meta name="apple-mobile-web-app-title" content="ily rabis">
 <meta name="theme-color" content="#141216">
-<title>Miyav YKS</title>
+<title>ily rabis</title>
 <link rel="apple-touch-icon" id="touchIcon">
 <style>
 :root{
@@ -599,8 +599,8 @@ function openSettings(){
     const k=$("#sKey").value.trim();if(k!==S.apiKey){S.apiKey=k;S.modeller=[];S.model="";}save();close();toast("Kaydedildi");render();};
   $("#sTest").onclick=async()=>{S.apiKey=$("#sKey").value.trim();S.modeller=[];$("#sInfo").textContent="Deneniyor...";
     try{await getModels();$("#sInfo").textContent="Çalışıyor ✓ Model: "+S.model;}catch(e){$("#sInfo").textContent=e.message;}save();};
-  $("#sExp").onclick=async()=>{const data=JSON.stringify({...S,apiKey:""},null,1);const name=`miyav-yks-yedek-${dkey()}.json`;
-    try{const f=new File([data],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Miyav YKS yedeği"});return;}}catch(e){if(e.name==="AbortError")return;}
+  $("#sExp").onclick=async()=>{const data=JSON.stringify({...S,apiKey:""},null,1);const name=`ily-rabis-yedek-${dkey()}.json`;
+    try{const f=new File([data],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"ily rabis yedeği"});return;}}catch(e){if(e.name==="AbortError")return;}
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;a.click();};
   $("#sImp").onclick=()=>$("#sImpF").click();
   $("#sImpF").onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d||typeof d!=="object"||!("konu" in d))throw 0;
